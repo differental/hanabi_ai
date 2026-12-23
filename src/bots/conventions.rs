@@ -344,10 +344,12 @@ impl Bot for ConventionBot {
         let next = (me + 1) % view.players();
         let next_busy = self.beliefs(view, next).iter().any(|&m| subset(m, playable));
         let in_danger = self.chop(view, next).is_some_and(|s| Self::worth_saving(view, next, s));
-        if view.clues > 0 && !next_busy && in_danger {
-            if let Some((_, d)) = self.best_clue(view, |t, r| t == next && (r.saves || r.plays > 0)) {
-                return d;
-            }
+        if view.clues > 0
+            && !next_busy
+            && in_danger
+            && let Some((_, d)) = self.best_clue(view, |t, r| t == next && (r.saves || r.plays > 0))
+        {
+            return d;
         }
 
         // 3. Play a card known to be playable, lowest rank first. The last mistake ends the game,
@@ -383,10 +385,11 @@ impl Bot for ConventionBot {
         let trash = (0..n).find(|&s| subset(beliefs[s], view.useless_mask()));
         let chop = self.chop(view, me);
         let stall = view.clues == MAX_CLUES || view.pace() <= 0 || (trash.is_none() && chop.is_none());
-        if view.clues > 0 && stall {
-            if let Some((_, d)) = self.best_clue(view, |_, _| true) {
-                return d;
-            }
+        if view.clues > 0
+            && stall
+            && let Some((_, d)) = self.best_clue(view, |_, _| true)
+        {
+            return d;
         }
         if view.clues == MAX_CLUES {
             let (target, clue, _) = view.legal_clues().swap_remove(0);

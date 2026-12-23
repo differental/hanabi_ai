@@ -30,7 +30,7 @@ pub fn unseen_by(view: &PlayerView, player: usize) -> [u8; 30] {
 pub fn refine(masks: &mut [Mask], unseen: &[u8; 30]) {
     loop {
         let before: Vec<Mask> = masks.to_vec();
-        for i in 0..masks.len() {
+        for (i, mask) in masks.iter_mut().enumerate() {
             let mut left = *unseen;
             for (j, m) in before.iter().enumerate() {
                 if j != i && m.count_ones() == 1 {
@@ -38,10 +38,10 @@ pub fn refine(masks: &mut [Mask], unseen: &[u8; 30]) {
                     left[k] = left[k].saturating_sub(1);
                 }
             }
-            let kept = cards_in(masks[i]).filter(|c| left[c.index()] > 0).fold(0, |m, c| m | c.bit());
+            let kept = cards_in(*mask).filter(|c| left[c.index()] > 0).fold(0, |m, c| m | c.bit());
             // Conflicting inferences (possible with mixed strategies) must not erase a card.
             if kept != 0 {
-                masks[i] = kept;
+                *mask = kept;
             }
         }
         if before == masks {

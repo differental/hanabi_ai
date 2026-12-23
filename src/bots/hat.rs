@@ -324,7 +324,7 @@ impl Bot for HatBot {
         let announce = format!("Announces {} of {}", self.wanted(view), Self::modulus(view));
 
         if new_plays > 0
-            && let Some(d) = clue(format!("{announce}: gives {new_plays} player(s) a card to play"))
+            && let Some(d) = clue(format!("{announce}: new plays shown: {new_plays}"))
         {
             return d;
         }

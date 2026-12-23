@@ -39,7 +39,7 @@ struct ServeArgs {
 
 #[derive(Args)]
 struct PlayArgs {
-    #[arg(long, default_value = "You")]
+    #[arg(long, default_value = "Player")]
     name: String,
     /// Join a room on a server
     #[arg(long, num_args = 2, value_names = ["ADDRESS", "CODE"])]

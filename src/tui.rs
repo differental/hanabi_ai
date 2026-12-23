@@ -154,8 +154,14 @@ fn dim() -> Style {
     Style::new().fg(Color::DarkGray)
 }
 
-/// Splits a mask into the colours and numbers it still allows, such as "RB 234".
+/// What a card can still be: exact cards when there are few, otherwise the colours and numbers
+/// that remain possible, such as "RB 234".
 fn mask_text(mask: Mask) -> String {
+    if mask.count_ones() <= 4 {
+        let cards: Vec<_> =
+            cards_in(mask).map(|c| format!("{}{}", COLOR_LETTERS[c.color as usize], c.rank)).collect();
+        return cards.join(" ");
+    }
     let (mut colors, mut ranks) = (0u8, 0u8);
     for c in cards_in(mask) {
         colors |= 1 << c.color;
@@ -468,22 +474,23 @@ impl Screen {
             let you = if p == s.me { " (you)" } else { "" };
             let away = if s.seats[p].connected { "" } else { " (disconnected)" };
             let title = Line::from(format!("{turn}{}. {}{you}{away}", p + 1, self.name(s, p)));
-            lines.extend(Self::hand_lines(title, &view.hands[p], &touched(p), s.options.memory_aids));
-        }
-        if let Some(a) = &s.advice {
-            lines.push(Line::styled("Calculator", Style::new().add_modifier(Modifier::BOLD)));
-            let hand: Vec<String> = a.hand.iter().rev().map(|&m| mask_text(m)).collect();
-            lines.push(Line::from(format!("  Your cards, newest first: {}", hand.join(" | "))));
-            if view.turn == s.me {
-                let clues: Vec<String> =
-                    a.clues.iter().map(|(t, c)| format!("{c} to {}", self.name(s, *t))).collect();
-                let clues = if clues.is_empty() { "none possible now".into() } else { clues.join(", ") };
-                lines.push(Line::from(format!(
-                    "  Announce {} of {}. Correct clues: {clues}",
-                    a.value, a.modulus
-                )));
-                lines.push(Line::from(format!("  A bot here would say: {}", a.suggestion)));
+            // The calculator knows more about our cards than the clue marks alone.
+            let mut hand = view.hands[p].clone();
+            let advice = s.advice.as_ref().filter(|_| p == s.me);
+            if let Some(a) = advice {
+                hand.iter_mut().zip(&a.hand).for_each(|(h, &m)| h.mask = m);
             }
+            let aids = s.options.memory_aids || advice.is_some();
+            lines.extend(Self::hand_lines(title, &hand, &touched(p), aids));
+        }
+        if let Some(a) = s.advice.as_ref().filter(|_| view.turn == s.me) {
+            lines.push(Line::styled("Calculator", Style::new().add_modifier(Modifier::BOLD)));
+            let clues: Vec<String> =
+                a.clues.iter().map(|(t, c)| format!("{c} to {}", self.name(s, *t))).collect();
+            let clues = if clues.is_empty() { "none possible now".into() } else { clues.join(", ") };
+            lines
+                .push(Line::from(format!("  Announce {} of {}. Correct clues: {clues}", a.value, a.modulus)));
+            lines.push(Line::from(format!("  A bot here would say: {}", a.suggestion)));
         }
         let [main, side] = Layout::horizontal([Constraint::Min(78), Constraint::Percentage(35)]).areas(area);
         f.render_widget(

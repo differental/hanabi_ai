@@ -1,0 +1,38 @@
+:root {
+  --text: #1c1c1c;
+  --soft: #5c5c5c;
+  --line: #cfcfcf;
+  --fill: #f3f3f3;
+  --blue: #1a5fb4;
+  --mark: #e08a00;
+  font: 16px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  color: var(--text);
+  background: #fff;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1 { font-size: 1.5rem; margin: 0 0 0.75rem; }
+h2 { font-size: 1.05rem; margin: 0 0 0.5rem; }
+p { margin: 0 0 0.75rem; max-width: 70ch; }
+a { color: var(--blue); }
+button, input, select { font: inherit; }
+button { min-height: 2.4rem; padding: 0.3rem 0.8rem; border: 1px solid #999; border-radius: 4px; background: #fff; color: var(--text); cursor: pointer; }
+button:hover:not(:disabled) { background: var(--fill); }
+button:disabled { opacity: 0.5; cursor: default; }
+button.main { background: var(--blue); border-color: var(--blue); color: #fff; }
+button.main:hover:not(:disabled) { background: #154c90; }
+input:not([type='checkbox'], [type='range'], [type='file']), select { display: block; width: 100%; min-height: 2.4rem; padding: 0.3rem 0.5rem; border: 1px solid #999; border-radius: 4px; background: #fff; color: inherit; }
+:focus-visible { outline: 3px solid #6ba3e8; outline-offset: 2px; }
+summary { cursor: pointer; padding: 0.4rem 0; }
+.row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.soft { color: var(--soft); }
+.small { font-size: 0.875rem; }
+.error { color: #b3261e; }
+
+/* Suit colours, used by cards and clue marks. */
+.c0 { background: #c62839; color: #fff; }
+.c1 { background: #fff; color: #1c1c1c; box-shadow: inset 0 0 0 1px #888; }
+.c2 { background: #2868c7; color: #fff; }
+.c3 { background: #23803f; color: #fff; }
+.c4 { background: #f2c230; color: #1c1c1c; }
+.c5 { background: linear-gradient(135deg, #f5a3ad, #f8d58a, #a9dcb0, #a9c8f3, #d6b4ee); color: #1c1c1c; }
